@@ -7,7 +7,6 @@ RUN rustup target add x86_64-unknown-linux-musl && \
 COPY ./src ./src
 COPY ./Cargo.lock .
 COPY ./Cargo.toml .
-COPY ./.env .
 COPY ./.sqlx ./.sqlx
 
 RUN adduser --disabled-password --gecos "" --shell "/sbin/nologin" --no-create-home --uid 10001 "ori-api"

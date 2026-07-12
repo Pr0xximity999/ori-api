@@ -1,6 +1,7 @@
-use std::{env, sync::Arc};
+use std::{env, net::SocketAddr, sync::Arc};
 use axum::{
-    Router, extract::{Path, State}, http::{HeaderValue, StatusCode}, response::{Html, IntoResponse, Json}, routing::get};
+    Router, body::Body, extract::{ConnectInfo, Path, Request, State}, http::{HeaderValue, StatusCode}, middleware::{self, Next}, response::{Html, IntoResponse, Json, Response}, routing::get};
+use log::{info, error};
 use serde_json::json;
 use sqlx::{MySqlPool, mysql::MySqlPoolOptions};
 use tokio::net::TcpListener;
@@ -19,57 +20,95 @@ pub struct DBState {
 
 #[tokio::main]
 async fn main() {
+    // Init logging
+    simple_logger::init_with_level(log::Level::Debug).unwrap();
     
     // Load env variables
-    println!("Loading environment variables");
+    info!("Loading environment variables");
     let port = env::var("ORI_PORT")
     .ok()
     .and_then(|port| port.parse::<u16>().ok())
     .unwrap_or(DEFAULT_PORT);
-    println!("Running ori api on port: {port}");
 
     let db_url = env::var("DATABASE_URL").expect("Database url not set");
 
     let origin_str = env::var("ALLOW_ORIGIN").expect("CORS allow origin not set");
 
+    // Create 2 copies with www. and just the apex domain
+    let origin_str_1 = format!("https://www.{origin_str}");
+    let origin_str_2 = format!("https://{origin_str}");
+
     //DB connection
-    println!("Connecting to database with url: {db_url}");
+    info!("Connecting to database with url: {db_url}");
     let pool = match MySqlPoolOptions::new()
         .max_connections(10)
         .connect(&db_url)
         .await {
         Ok(pool) => {
-            println!("Successfully connected to db!");
+            info!("Successfully connected to db!");
             pool
         },
         Err(e) => {
-            println!("Failed to connect to db: {e}");
+            error!("Failed to connect to db: {e}");
             std::process::exit(1);
         }
     }; 
 
     // CORS middleware
     let cors_layer = CorsLayer::new()
-        .allow_origin(origin_str.parse::<HeaderValue>().unwrap());
+        .allow_origin(origin_str_1.parse::<HeaderValue>().unwrap())
+        .allow_origin(origin_str_2.parse::<HeaderValue>().unwrap());
     
 
     // Load API
-        println!("Configuring router");
+    info!("Configuring router");
     let addr = format!("0.0.0.0:{port}");
     
     let app = Router::new()
-        .layer(ServiceBuilder::new().layer(cors_layer))
-        .route("/", get(code(Path(200)).await))
+        .route("/", get(||code(Path(200))))
         .route("/code/{code}", get(code))
         .route("/zin/all",get(sentence_all))
+
         .with_state(Arc::new(DBState { db: pool.clone() }))
-        .fallback(code(Path(404)).await);
+        .fallback(|| code(Path(404)))
+
+        .layer(middleware::from_fn(log_request))
+        .layer(ServiceBuilder::new().layer(cors_layer));
 
     
     let listener: TcpListener = tokio::net::TcpListener::bind(addr.clone()).await.unwrap();
-    println!("Successfully started listening on {addr}");
+    info!("Successfully started listening on {addr}");
 
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(
+        listener, 
+        app.into_make_service_with_connect_info::<SocketAddr>())
+    .await.unwrap();
+}
+
+async fn log_request(
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    req: Request,
+    next: Next
+) -> Response {
+    let method = req.method().clone();
+    let endpoint = req.uri().clone();
+    // let headers = req.headers().clone().keys();
+    let ip = addr.ip();
+
+    let (parts, body) = req.into_parts();
+
+    let bytes = match axum::body::to_bytes(body, usize::MAX).await {
+        Ok(val) => val,
+        Err(e) => panic!("Error while byte-converting incoming request body: {e}")
+    };
+
+    let body_json = String::from_utf8_lossy(&bytes);
+
+    info!("Incoming request:\n  IP: {ip}\n  Method: {method}\n  Endpoint: {endpoint}\n  Body: {body_json}\n----------------------------------");
+
+
+    let req = Request::from_parts(parts, Body::from(bytes));
+    next.run(req).await
 }
 
 async fn code(Path(code): Path<u16>) -> (StatusCode, Html<String>)

@@ -13,5 +13,7 @@ sqlx = { version = "0.9", features = [ "runtime-tokio", "tls-rustls-ring-webpki"
 chrono = { version = "0.4.41", features = ["serde"] }
 uuid = { version = "1.17.0", features = ["serde", "v4"] }
 arc = "0.0.1"
-tower-http = { version = "0.7.0", features = ["cors"] }
+tower-http = { version = "0.7.0", features = ["cors", "trace"] }
 tower = "0.5.3"
+log = "0.4.33"
+simple_logger = "5.2.0"

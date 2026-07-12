@@ -1,10 +1,12 @@
 use std::{env, sync::Arc};
 use axum::{
-    Router, extract::{Path, State}, http::StatusCode, response::{Html, IntoResponse, Json}, routing::get};
+    Router, extract::{Path, State}, http::{HeaderValue, StatusCode}, response::{Html, IntoResponse, Json}, routing::get};
 use dotenv::dotenv;
 use serde_json::json;
 use sqlx::{MySqlPool, mysql::MySqlPoolOptions};
 use tokio::net::TcpListener;
+use tower_http::cors::{CorsLayer};
+use tower::ServiceBuilder;
 
 use crate::models::Sentence;
 const DEFAULT_PORT: u16 = 5483;
@@ -30,6 +32,7 @@ async fn main() {
 
     let db_url = env::var("DATABASE_URL").expect("Database url not set");
 
+    let origin_str = env::var("ALLOW_ORIGIN").expect("CORS allow origin not set");
 
     //DB connection
     println!("Starting database...");
@@ -46,12 +49,17 @@ async fn main() {
             std::process::exit(1);
         }
     }; 
+
+    // CORS middleware
+    let cors_layer = CorsLayer::new()
+        .allow_origin(origin_str.parse::<HeaderValue>().unwrap());
     
 
     // Load API
     let addr = format!("0.0.0.0:{port}");
     
     let app = Router::new()
+        .layer(ServiceBuilder::new().layer(cors_layer))
         .route("/", get(code(Path(200)).await))
         .route("/code/{code}", get(code))
         .route("/zin/all",get(sentence_all))

@@ -34,6 +34,10 @@ async fn main() {
 
     let origin_str = env::var("ALLOW_ORIGIN").expect("CORS allow origin not set");
 
+    // Create 2 copies with www. and just the apex domain
+    let origin_str_1 = format!("https://www.{origin_str}");
+    let origin_str_2 = format!("https://{origin_str}");
+
     //DB connection
     info!("Connecting to database with url: {db_url}");
     let pool = match MySqlPoolOptions::new()
@@ -52,7 +56,8 @@ async fn main() {
 
     // CORS middleware
     let cors_layer = CorsLayer::new()
-        .allow_origin(origin_str.parse::<HeaderValue>().unwrap());
+        .allow_origin(origin_str_1.parse::<HeaderValue>().unwrap())
+        .allow_origin(origin_str_2.parse::<HeaderValue>().unwrap());
     
 
     // Load API

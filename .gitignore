@@ -34,3 +34,4 @@ vendor/pkg/
 pyenv
 Vagrantfile
 .env
+Compose.yaml

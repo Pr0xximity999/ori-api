@@ -1,7 +1,6 @@
 use std::{env, sync::Arc};
 use axum::{
     Router, extract::{Path, State}, http::{HeaderValue, StatusCode}, response::{Html, IntoResponse, Json}, routing::get};
-use dotenv::dotenv;
 use serde_json::json;
 use sqlx::{MySqlPool, mysql::MySqlPoolOptions};
 use tokio::net::TcpListener;
@@ -23,7 +22,6 @@ async fn main() {
     
     // Load env variables
     println!("Loading environment variables");
-    dotenv().ok();
     let port = env::var("ORI_PORT")
     .ok()
     .and_then(|port| port.parse::<u16>().ok())
@@ -35,7 +33,7 @@ async fn main() {
     let origin_str = env::var("ALLOW_ORIGIN").expect("CORS allow origin not set");
 
     //DB connection
-    println!("Starting database...");
+    println!("Connecting to database with url: {db_url}");
     let pool = match MySqlPoolOptions::new()
         .max_connections(10)
         .connect(&db_url)
@@ -56,6 +54,7 @@ async fn main() {
     
 
     // Load API
+        println!("Configuring router");
     let addr = format!("0.0.0.0:{port}");
     
     let app = Router::new()

@@ -17,3 +17,4 @@ tower-http = { version = "0.7.0", features = ["cors", "trace"] }
 tower = "0.5.3"
 log = "0.4.33"
 simple_logger = "5.2.0"
+dotenv = "0.15.0"

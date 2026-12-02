@@ -104,8 +104,7 @@ async fn log_request(
 
     let body_json = String::from_utf8_lossy(&bytes);
 
-    info!("Incoming request:\n  IP: {ip}\n  Method: {method}\n  Endpoint: {endpoint}\n  Body: {body_json}\n----------------------------------");
-
+    info!("Incoming request:\n  IP: {ip}\n  Method: {method}\n  Endpoint: {endpoint}\n  Body: {body_json}\n");
 
     let req = Request::from_parts(parts, Body::from(bytes));
     next.run(req).await

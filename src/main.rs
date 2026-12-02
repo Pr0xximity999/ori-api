@@ -4,22 +4,25 @@ use axum::{
     extract::{ConnectInfo, Path, Request},
     http::{HeaderValue, StatusCode},
     middleware::{self, Next},
-    response::{Html, Json, Response},
+    response::{Html, Response},
     routing::get,
 };
 use dotenv::dotenv;
 use log::{error, info};
-use sqlx::{MySql, Pool, mysql::MySqlPoolOptions, query_as};
+use sqlx::mysql::MySqlPoolOptions;
 use std::{env, net::SocketAddr};
 use tokio::net::TcpListener;
 use tower::ServiceBuilder;
 use tower_http::cors::CorsLayer;
 
-use crate::models::{Photo, Sentence};
+
 const DEFAULT_PORT: u16 = 5483;
 
 // File imports
+mod controllers;
 mod models;
+
+use crate::controllers::{photo_controller, sentence_controller};
 
 #[tokio::main]
 async fn main() {
@@ -71,7 +74,8 @@ async fn main() {
     let app = Router::new()
         .route("/", get(|| code(Path(200))))
         .route("/code/{code}", get(code))
-        .route("/zin/all", get(sentence_all))
+        .route("/zin/all", get(sentence_controller::get_sentences))
+        .route("/photo/all", get(photo_controller::get_photos))
         .fallback(|| code(Path(404)))
         .layer(Extension(pool))
         .layer(middleware::from_fn(log_request))
@@ -127,30 +131,4 @@ async fn code(Path(code): Path<u16>) -> Result<Html<String>, StatusCode> {
     <img src='https://http.cat/{code}'></img>
     ");
     Ok(Html(hypertext))
-}
-
-async fn sentence_all(
-    Extension(pool): Extension<Pool<MySql>>,
-) -> Result<Json<Vec<Sentence>>, StatusCode> {
-    // Query database
-    let sentences = query_as!(Sentence, "SELECT * FROM sentences")
-        .fetch_all(&pool)
-        .await
-        .map_err(error)?;
-
-    // Return data
-    Ok(Json(sentences))
-}
-
-async fn photos_all(
-    Extension(pool): Extension<Pool<MySql>>
-    ) -> Result<Json<Vec<Photo>>, StatusCode> {
-    // Query database
-    let photos = query_as!(Photo, "SELECT * FROM photos")
-        .fetch_all(&pool)
-        .await
-        .map_err(|e| error!("Something went wrong while querying all photos: {e}"));
-
-    // Return data
-    Ok(Json(photos))
 }

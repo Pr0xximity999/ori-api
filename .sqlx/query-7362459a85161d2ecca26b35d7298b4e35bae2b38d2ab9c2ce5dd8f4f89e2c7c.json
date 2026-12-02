@@ -8,7 +8,7 @@
         "name": "id",
         "type_info": {
           "type": "String",
-          "flags": "NOT_NULL | PRIMARY_KEY | UNSIGNED | BINARY | NO_DEFAULT_VALUE",
+          "flags": "NOT_NULL | PRIMARY_KEY | UNSIGNED | BINARY",
           "collation": 224,
           "max_size": 144
         },

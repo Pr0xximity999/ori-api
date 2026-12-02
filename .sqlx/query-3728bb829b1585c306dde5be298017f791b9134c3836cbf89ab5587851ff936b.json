@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT INTO photos (id, title, url, description, taken_dt) \n        VALUES (?, ?, ?, ?, ?);",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "3728bb829b1585c306dde5be298017f791b9134c3836cbf89ab5587851ff936b"
+}

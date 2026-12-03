@@ -1,10 +1,9 @@
 use axum::{
     Extension, Router,
-    body::Body,
-    extract::{ConnectInfo, Path, Request},
+    extract::Path,
     http::{HeaderValue, StatusCode},
-    middleware::{self, Next},
-    response::{Html, Response},
+    middleware::{self},
+    response::Html,
     routing::get,
 };
 use dotenv::dotenv;
@@ -15,11 +14,11 @@ use tokio::net::TcpListener;
 use tower::ServiceBuilder;
 use tower_http::cors::CorsLayer;
 
-
 const DEFAULT_PORT: u16 = 5483;
 
 // File imports
 mod controllers;
+mod custom_middleware;
 mod models;
 
 use crate::controllers::{photo_controller, sentence_controller};
@@ -47,20 +46,16 @@ async fn main() {
 
     //DB connection
     info!("Connecting to database with url: {db_url}");
-    let pool = match MySqlPoolOptions::new()
+    let pool = MySqlPoolOptions::new()
         .max_connections(10)
         .connect(&db_url)
         .await
-    {
-        Ok(pool) => {
-            info!("Successfully connected to db!");
-            pool
-        }
-        Err(e) => {
+        .map_err(|e| {
             error!("Failed to connect to db: {e}");
             std::process::exit(1);
-        }
-    };
+        });
+
+    info!("Successfully connected to db!");
 
     // CORS middleware
     let cors_layer = CorsLayer::new()
@@ -71,15 +66,20 @@ async fn main() {
     info!("Configuring router");
     let addr = format!("0.0.0.0:{port}");
 
+    // Order: bottom to top
     let app = Router::new()
+        .route("/photo/all", get(photo_controller::get_photos))
+        .layer(middleware::from_fn(custom_middleware::access_control))
         .route("/", get(|| code(Path(200))))
         .route("/code/{code}", get(code))
         .route("/zin/all", get(sentence_controller::get_sentences))
-        .route("/photo/all", get(photo_controller::get_photos))
         .fallback(|| code(Path(404)))
-        .layer(Extension(pool))
-        .layer(middleware::from_fn(log_request))
-        .layer(ServiceBuilder::new().layer(cors_layer));
+        .layer(
+            ServiceBuilder::new()
+                .layer(Extension(pool))
+                .layer(middleware::from_fn(custom_middleware::log_request))
+                .layer(ServiceBuilder::new().layer(cors_layer)),
+        );
 
     let listener: TcpListener = tokio::net::TcpListener::bind(addr.clone()).await.unwrap();
     info!("Successfully started listening on {addr}");
@@ -90,33 +90,6 @@ async fn main() {
     )
     .await
     .unwrap();
-}
-
-async fn log_request(
-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    req: Request,
-    next: Next,
-) -> Response {
-    let method = req.method().clone();
-    let endpoint = req.uri().clone();
-    // let headers = req.headers().clone().keys();
-    let ip = addr.ip();
-
-    let (parts, body) = req.into_parts();
-
-    let bytes = match axum::body::to_bytes(body, usize::MAX).await {
-        Ok(val) => val,
-        Err(e) => panic!("Error while byte-converting incoming request body: {e}"),
-    };
-
-    let body_json = String::from_utf8_lossy(&bytes);
-
-    info!(
-        "Incoming request:\n  IP: {ip}\n  Method: {method}\n  Endpoint: {endpoint}\n  Body: {body_json}\n"
-    );
-
-    let req = Request::from_parts(parts, Body::from(bytes));
-    next.run(req).await
 }
 
 async fn code(Path(code): Path<u16>) -> Result<Html<String>, StatusCode> {

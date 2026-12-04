@@ -1,8 +1,4 @@
-use axum::{
-    Extension,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{Extension, Json, http::StatusCode};
 use log::error;
 use sqlx::{MySql, Pool, query_as};
 use uuid::Uuid;
@@ -32,7 +28,6 @@ pub async fn create_photo(
     Extension(pool): Extension<Pool<MySql>>,
     Json(new_photo): Json<PhotoCreate>,
 ) -> Result<StatusCode, StatusCode> {
-
     sqlx::query!(
         "INSERT INTO photos (id, title, url, description, taken_dt) 
         VALUES (?, ?, ?, ?, ?);",

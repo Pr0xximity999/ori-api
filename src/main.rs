@@ -1,10 +1,5 @@
 use axum::{
-    Extension, Router,
-    extract::Path,
-    http::{HeaderValue, StatusCode},
-    middleware::{self},
-    response::Html,
-    routing::get,
+    Extension, Router, extract::Path, http::{HeaderValue, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{get, post},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -50,7 +45,7 @@ async fn main() {
         .max_connections(10)
         .connect(&db_url)
         .await
-        .map_err(|e| {
+        .unwrap_or_else(|e| {
             error!("Failed to connect to db: {e}");
             std::process::exit(1);
         });
@@ -66,20 +61,21 @@ async fn main() {
     info!("Configuring router");
     let addr = format!("0.0.0.0:{port}");
 
-    // Order: bottom to top
     let app = Router::new()
-        .route("/photo/all", get(photo_controller::get_photos))
+        .route("/photo/new", post(photo_controller::create_photo))
         .layer(middleware::from_fn(custom_middleware::access_control))
+        .route("/photo/all", get(photo_controller::get_photos))
         .route("/", get(|| code(Path(200))))
         .route("/code/{code}", get(code))
         .route("/zin/all", get(sentence_controller::get_sentences))
         .fallback(|| code(Path(404)))
         .layer(
             ServiceBuilder::new()
-                .layer(Extension(pool))
                 .layer(middleware::from_fn(custom_middleware::log_request))
-                .layer(ServiceBuilder::new().layer(cors_layer)),
+                .layer(cors_layer)
+                .layer(Extension(pool)),
         );
+
 
     let listener: TcpListener = tokio::net::TcpListener::bind(addr.clone()).await.unwrap();
     info!("Successfully started listening on {addr}");
@@ -92,8 +88,14 @@ async fn main() {
     .unwrap();
 }
 
-async fn code(Path(code): Path<u16>) -> Result<Html<String>, StatusCode> {
-    let hypertext = format!("<head>
+async fn code(Path(code): Path<u16>) -> Response {
+    status_response(code)
+}
+
+fn status_response(code: u16) -> Response {
+    let status = StatusCode::from_u16(200).unwrap();
+    let body =
+    Html(format!("<head>
         <meta property='og:type' content='website'>
         <meta property='og:title' content='Ori API!'>
         <meta property='og:description' content='Jarvis, show an embed with a status code {code} cate from the http.cat website'>
@@ -102,6 +104,8 @@ async fn code(Path(code): Path<u16>) -> Result<Html<String>, StatusCode> {
         <meta property='og:image:height' content='400'>
     </head>
     <img src='https://http.cat/{code}'></img>
-    ");
-    Ok(Html(hypertext))
+    "));
+
+    (status, body).into_response()
 }
+

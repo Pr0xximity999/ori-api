@@ -121,7 +121,8 @@ async fn john() -> Response {
         <meta property='og:type' content='website'>
         <meta property='og:title' content='Ori API!'>
         <meta property='og:description' content='John'>
-    </head>"
+    </head>
+    john"
     ));
 
     (status, body).into_response()

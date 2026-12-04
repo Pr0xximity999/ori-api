@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "DELETE FROM photos WHERE id = ?;",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "50fde73fc3720959e9d3ce1aeb8aa01665cb125e5b8b3d984c0b6cf65cc88dc6"
+}

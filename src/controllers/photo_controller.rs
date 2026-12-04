@@ -1,4 +1,4 @@
-use axum::{Extension, Json, http::StatusCode, response::Response};
+use axum::{Extension, Json, http::StatusCode};
 use log::{error, warn};
 use sqlx::{MySql, Pool, query_as};
 use uuid::Uuid;

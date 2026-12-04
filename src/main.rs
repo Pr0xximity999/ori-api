@@ -1,5 +1,10 @@
 use axum::{
-    Extension, Router, extract::Path, http::{HeaderValue, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{get, post},
+    Extension, Router,
+    extract::Path,
+    http::{HeaderValue, StatusCode},
+    middleware::{self},
+    response::{Html, IntoResponse, Response},
+    routing::{get, post},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -68,7 +73,7 @@ async fn main() {
         .route("/", get(|| code(Path(200))))
         .route("/code/{code}", get(code))
         .route("/zin/all", get(sentence_controller::get_sentences))
-        .route("/john", get("john"))
+        .route("/john", get(john))
         .fallback(|| code(Path(404)))
         .layer(
             ServiceBuilder::new()
@@ -76,7 +81,6 @@ async fn main() {
                 .layer(cors_layer)
                 .layer(Extension(pool)),
         );
-
 
     let listener: TcpListener = tokio::net::TcpListener::bind(addr.clone()).await.unwrap();
     info!("Successfully started listening on {addr}");
@@ -110,3 +114,15 @@ fn status_response(code: u16) -> Response {
     (status, body).into_response()
 }
 
+async fn john() -> Response {
+    let status = StatusCode::from_u16(200).unwrap();
+    let body = Html(format!(
+        "<head>
+        <meta property='og:type' content='website'>
+        <meta property='og:title' content='Ori API!'>
+        <meta property='og:description' content='John'>
+    </head>"
+    ));
+
+    (status, body).into_response()
+}

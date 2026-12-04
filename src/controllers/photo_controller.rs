@@ -1,5 +1,5 @@
 use axum::{Extension, Json, extract::Path, http::StatusCode};
-use log::{error, warn};
+use log::{error};
 use sqlx::{MySql, Pool, query_as};
 use uuid::Uuid;
 

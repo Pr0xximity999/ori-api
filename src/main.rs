@@ -2,7 +2,7 @@ use axum::{
     Extension, Router, extract::Path, http::{HeaderValue, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
 };
 use dotenv::dotenv;
-use log::{error, info, warn};
+use log::{error, info};
 use sqlx::mysql::MySqlPoolOptions;
 use std::{env, net::SocketAddr};
 use tokio::net::TcpListener;

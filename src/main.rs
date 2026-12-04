@@ -68,6 +68,7 @@ async fn main() {
         .route("/", get(|| code(Path(200))))
         .route("/code/{code}", get(code))
         .route("/zin/all", get(sentence_controller::get_sentences))
+        .route("/john", get("john"))
         .fallback(|| code(Path(404)))
         .layer(
             ServiceBuilder::new()

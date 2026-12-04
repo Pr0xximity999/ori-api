@@ -28,7 +28,6 @@ pub async fn get_photo(
     Extension(pool): Extension<Pool<MySql>>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<Photo>, StatusCode> {
-    
     // Query database
     let photo = query_as!(
         Photo,
@@ -42,7 +41,7 @@ pub async fn get_photo(
         StatusCode::INTERNAL_SERVER_ERROR
     })?;
 
-    return Ok(Json(photo))
+    return Ok(Json(photo));
 }
 
 pub async fn create_photo(
@@ -96,7 +95,7 @@ pub async fn delete_photo(
 
     if photo_exists != 1 {
         error!("Photo does NOT exist!!!!");
-        return Ok(StatusCode::CREATED)
+        return Ok(StatusCode::CREATED);
     }
 
     // Delete photo!!!! (why would you do this)

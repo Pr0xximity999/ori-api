@@ -1,5 +1,5 @@
-use axum::{Extension, Json, http::StatusCode};
-use log::error;
+use axum::{Extension, Json, http::StatusCode, response::Response};
+use log::{error, warn};
 use sqlx::{MySql, Pool, query_as};
 use uuid::Uuid;
 
@@ -27,8 +27,20 @@ pub async fn get_photos(
 pub async fn create_photo(
     Extension(pool): Extension<Pool<MySql>>,
     Json(new_photo): Json<PhotoCreate>,
-) -> Result<StatusCode, StatusCode> {
-    sqlx::query!(
+) -> StatusCode {
+    // Check input
+    if new_photo.title.is_empty() || new_photo.url.is_empty() {
+        warn!("Tried adding a photo with empty title or url.");
+        return StatusCode::CREATED;
+    }
+
+    if new_photo.url.contains("ichor.ivorylotus.dev/album/") {
+        warn!("Tried adding a photo with a non ichor url.");
+        return StatusCode::CREATED;
+    }
+
+    // Update database
+    let _ = sqlx::query!(
         "INSERT INTO photos (id, title, url, description, taken_dt) 
         VALUES (?, ?, ?, ?, ?);",
         Uuid::new_v4(),
@@ -36,13 +48,13 @@ pub async fn create_photo(
         new_photo.url,
         new_photo.description,
         new_photo.taken_dt
-        )
-        .execute(&pool)
-        .await
-        .map_err(|e| {
-            error!("Failed to add photo to database: {e}");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?;
+    )
+    .execute(&pool)
+    .await
+    .map_err(|e| {
+        error!("Failed to add photo to database: {e}");
+        StatusCode::INTERNAL_SERVER_ERROR
+    });
 
-    Ok(StatusCode::CREATED)
+    StatusCode::CREATED
 }

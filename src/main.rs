@@ -1,13 +1,8 @@
 use axum::{
-    Extension, Router,
-    extract::Path,
-    http::{HeaderValue, StatusCode},
-    middleware::{self},
-    response::{Html, IntoResponse, Response},
-    routing::{get, post},
+    Extension, Router, extract::Path, http::{HeaderValue, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
 };
 use dotenv::dotenv;
-use log::{error, info};
+use log::{error, info, warn};
 use sqlx::mysql::MySqlPoolOptions;
 use std::{env, net::SocketAddr};
 use tokio::net::TcpListener;
@@ -67,9 +62,11 @@ async fn main() {
     let addr = format!("0.0.0.0:{port}");
 
     let app = Router::new()
-        .route("/photo/new", post(photo_controller::create_photo))
+        .route("/photo/bye", delete(photo_controller::delete_photo))
+        .route("/photo/hi", post(photo_controller::create_photo))
         .layer(middleware::from_fn(custom_middleware::access_control))
         .route("/photo/all", get(photo_controller::get_photos))
+        .route("/photo/{id}", get(photo_controller::get_photo))
         .route("/", get(|| code(Path(200))))
         .route("/code/{code}", get(code))
         .route("/zin/all", get(sentence_controller::get_sentences))

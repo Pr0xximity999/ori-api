@@ -1,5 +1,5 @@
 use axum::{
-    Extension, Router, extract::Path, http::{HeaderValue, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
+    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -7,7 +7,7 @@ use sqlx::mysql::MySqlPoolOptions;
 use std::{env, net::SocketAddr};
 use tokio::net::TcpListener;
 use tower::ServiceBuilder;
-use tower_http::cors::CorsLayer;
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
 const DEFAULT_PORT: u16 = 5483;
 
@@ -34,10 +34,12 @@ async fn main() {
     let db_url = env::var("DATABASE_URL").expect("Database url not set");
 
     let origin_str = env::var("ALLOW_ORIGIN").expect("CORS allow origin not set");
+    let origin_str2 = env::var("ALLOW_ORIGIN2").expect("CORS allow origin not set");
 
     // Create 2 copies with www. and just the apex domain
     let origin_str_1 = format!("https://www.{origin_str}");
     let origin_str_2 = format!("https://{origin_str}");
+    let origin_str_3 = format!("http://{origin_str2}");
 
     //DB connection
     info!("Connecting to database with url: {db_url}");
@@ -53,9 +55,16 @@ async fn main() {
     info!("Successfully connected to db!");
 
     // CORS middleware
+    let origins: Vec<HeaderValue> = vec![
+        origin_str_1.parse().unwrap(),
+        origin_str_2.parse().unwrap(),
+        origin_str_3.parse().unwrap(),
+    ];
+
     let cors_layer = CorsLayer::new()
-        .allow_origin(origin_str_1.parse::<HeaderValue>().unwrap())
-        .allow_origin(origin_str_2.parse::<HeaderValue>().unwrap());
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([Method::GET, Method::POST, Method::DELETE, Method::OPTIONS])
+        .allow_headers([header::CONTENT_TYPE]);
 
     // Load API
     info!("Configuring router");

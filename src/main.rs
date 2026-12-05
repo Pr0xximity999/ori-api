@@ -39,7 +39,7 @@ async fn main() {
     // Create 2 copies with www. and just the apex domain
     let origin_str_1 = format!("https://www.{origin_str}");
     let origin_str_2 = format!("https://{origin_str}");
-    let origin_str_3 = format!("https://{origin_str2}");
+    let origin_str_3 = format!("{origin_str2}");
 
     //DB connection
     info!("Connecting to database with url: {db_url}");

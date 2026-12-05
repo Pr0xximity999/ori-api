@@ -29,9 +29,9 @@ pub async fn log_request(
     };
 
     if endpoint != "/favicon.ico" {
-        // Grab the x-forwarded-for IP address if it exists and is a valid ip address, otherwise default
+        // Grab the x-real-ip IP address if it exists and is a valid ip address, otherwise default
         // to the request IP
-        let ip = match parts.headers.clone().get("x-forwarded-for") {
+        let ip = match parts.headers.clone().get("x-real-ip") {
             Some(v) => match v.to_str().ok().unwrap().parse::<IpAddr>() {
                 Ok(v) => v,
                 Err(_) => addr.ip(),
@@ -66,9 +66,9 @@ pub async fn access_control(
     req: Request,
     next: Next,
 ) -> Result<Response, StatusCode> {
-    // Grab the x-forwarded-for IP address if it exists and is a valid ip address, otherwise default
+    // Grab the x-real-ip IP address if it exists and is a valid ip address, otherwise default
     // to the request IP
-    let ip = match req.headers().clone().get("x-forwarded-for") {
+    let ip = match req.headers().clone().get("x-real-ip") {
         Some(v) => match v.to_str().ok().unwrap().parse::<IpAddr>() {
             Ok(v) => v,
             Err(_) => addr.ip(),

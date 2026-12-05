@@ -1,5 +1,5 @@
 use axum::{
-    Extension, Router, extract::Path, http::{HeaderValue, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
+    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -7,7 +7,7 @@ use sqlx::mysql::MySqlPoolOptions;
 use std::{env, net::SocketAddr};
 use tokio::net::TcpListener;
 use tower::ServiceBuilder;
-use tower_http::cors::CorsLayer;
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
 const DEFAULT_PORT: u16 = 5483;
 
@@ -55,10 +55,15 @@ async fn main() {
     info!("Successfully connected to db!");
 
     // CORS middleware
+    let origins: Vec<HeaderValue> = vec![
+        origin_str_1.parse().unwrap(),
+        origin_str_2.parse().unwrap(),
+        origin_str_3.parse().unwrap(),
+    ];
+
     let cors_layer = CorsLayer::new()
-        .allow_origin(origin_str_1.parse::<HeaderValue>().unwrap())
-        .allow_origin(origin_str_2.parse::<HeaderValue>().unwrap())
-        .allow_origin(origin_str_3.parse::<HeaderValue>().unwrap());
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([Method::GET, Method::POST, Method::DELETE, Method::OPTIONS]);
 
     // Load API
     info!("Configuring router");

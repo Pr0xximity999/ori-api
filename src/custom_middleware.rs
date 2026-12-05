@@ -53,6 +53,7 @@ pub async fn log_request(
   IP: {ip}\n
   Method: {method}\n
   Endpoint: {endpoint}\n
+  Headers: {headers}\n
   Body: {body_json}"
         );
     }

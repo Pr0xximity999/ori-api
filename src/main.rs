@@ -1,5 +1,5 @@
 use axum::{
-    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post},
+    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post, put},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -73,6 +73,7 @@ async fn main() {
     let app = Router::new()
         .route("/photo/bye", delete(photo_controller::delete_photo))
         .route("/photo/hi", post(photo_controller::create_photo))
+        .route("/photo/{id}", put(photo_controller::edit_photo))
         .layer(middleware::from_fn(custom_middleware::access_control))
         .route("/photo/all", get(photo_controller::get_photos))
         .route("/photo/{id}", get(photo_controller::get_photo))

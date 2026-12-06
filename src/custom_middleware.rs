@@ -82,8 +82,10 @@ pub async fn access_control(
             .ok()
             .unwrap_or_else(|| "impossible IP to have".to_string())
     {
+        warn!("[{ip}] was DENIED!!!");
         return Ok(crate::status_response(404));
     }
 
+    warn!("[{ip}] was allowed! :3");
     Ok(next.run(req).await)
 }

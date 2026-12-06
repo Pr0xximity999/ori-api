@@ -74,16 +74,19 @@ pub async fn access_control(
         },
         None => addr.ip(),
     };
-
-    warn!("IP value: [{ip}] attempts to access a restricted end point");
-
-    if ip.to_string()
-        != env::var("ALLOWED_IP")
+    let ip_try = ip.to_string();
+    let ip_real = env::var("ALLOWED_IP")
             .ok()
-            .unwrap_or_else(|| "impossible IP to have".to_string())
+            .unwrap_or_else(|| "impossible IP to have".to_string());
+
+    warn!("IP value: [{ip_try}] attempts to access a restricted end point, [{ip_real}] only allowed");
+
+    if ip_try != ip_real
     {
+        warn!("[{ip}] was DENIED!!!");
         return Ok(crate::status_response(404));
     }
 
+    warn!("[{ip}] was allowed! :3");
     Ok(next.run(req).await)
 }

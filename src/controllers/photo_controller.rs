@@ -54,7 +54,7 @@ pub async fn create_photo(
         return StatusCode::OK;
     }
 
-    if new_photo.url.contains("ichor.ivorylotus.dev/album/") {
+    if !new_photo.url.contains("ichor.ivorylotus.dev/album/") {
         error!("Tried adding a photo with a non ichor url.");
         return StatusCode::OK;
     }

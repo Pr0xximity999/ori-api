@@ -36,12 +36,12 @@ async fn main() {
     let origin_str = env::var("ALLOW_ORIGIN").expect("CORS allow origin not set");
     let origin_str2 = env::var("ALLOW_ORIGIN2").expect("CORS allow origin not set");
     let origin_str3 = env::var("ALLOW_ORIGIN3").expect("CORS allow origin not set");
+    let origin_str4 = env::var("ALLOW_ORIGIN3").expect("CORS allow origin not set");
 
-    // Create 2 copies with www. and just the apex domain
-    let origin_str_1 = format!("https://www.{origin_str}");
-    let origin_str_2 = format!("https://{origin_str}");
-    let origin_str_3 = format!("http://{origin_str2}");
-    let origin_str_4 = format!("http://{origin_str3}");
+    let origin_str_1 = format!("{origin_str}");
+    let origin_str_2 = format!("{origin_str2}");
+    let origin_str_3 = format!("origin_str3}");
+    let origin_str_4 = format!("{origin_str4}");
 
     //DB connection
     info!("Connecting to database with url: {db_url}");

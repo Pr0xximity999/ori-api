@@ -85,12 +85,12 @@ pub async fn edit_photo(
     Json(new_photo): Json<Photo>,
 ) -> Result<StatusCode, StatusCode> {
     // Check if ID exists
-    let photo_exists = sqlx::query_scalar::<_, u16>("SELECT COUNT(1) FROM photos WHERE id = ?")
+    let photo_exists = sqlx::query_scalar::<_, i32>("SELECT COUNT(1) FROM photos WHERE id = ?")
         .bind(&id)
         .fetch_one(&pool)
         .await
         .map_err(|e| {
-            error!("Failed to check if photo ID exists for deletion, somehow: {e}");
+            error!("Failed to check if photo ID exists for editing, somehow: {e}");
             StatusCode::CREATED
         })?;
 
@@ -136,7 +136,7 @@ pub async fn delete_photo(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, StatusCode> {
     // Check if ID exists
-    let photo_exists = sqlx::query_scalar::<_, u16>("SELECT COUNT(1) FROM photos WHERE id = ?")
+    let photo_exists = sqlx::query_scalar::<_, i32>("SELECT COUNT(1) FROM photos WHERE id = ?")
         .bind(&id)
         .fetch_one(&pool)
         .await

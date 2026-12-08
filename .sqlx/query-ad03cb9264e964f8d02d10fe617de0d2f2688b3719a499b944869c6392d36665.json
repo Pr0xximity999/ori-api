@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "UPDATE photos \n        SET title = ?, url = ?, description = ?, taken_dt = ?\n        WHERE id = ?;",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "ad03cb9264e964f8d02d10fe617de0d2f2688b3719a499b944869c6392d36665"
+}

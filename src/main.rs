@@ -1,5 +1,5 @@
 use axum::{
-    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post, put},
+    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header, method}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post, put},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -63,7 +63,7 @@ async fn main() {
 
     let cors_layer = CorsLayer::new()
         .allow_origin(AllowOrigin::list(origins))
-        .allow_methods([Method::GET, Method::POST, Method::DELETE, Method::OPTIONS])
+        .allow_methods([Method::GET, Method::POST, Method::DELETE, Method::OPTIONS, Method::PUT])
         .allow_headers([header::CONTENT_TYPE]);
 
     // Load API

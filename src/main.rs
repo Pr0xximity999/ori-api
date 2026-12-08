@@ -1,5 +1,5 @@
 use axum::{
-    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header, method}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post, put},
+    Extension, Router, extract::Path, http::{HeaderValue, Method, StatusCode, header}, middleware::{self}, response::{Html, IntoResponse, Response}, routing::{delete, get, post, put},
 };
 use dotenv::dotenv;
 use log::{error, info};
@@ -40,7 +40,7 @@ async fn main() {
 
     let origin_str_1 = format!("{origin_str}");
     let origin_str_2 = format!("{origin_str2}");
-    let origin_str_3 = format!("origin_str3}");
+    let origin_str_3 = format!("{origin_str3}");
     let origin_str_4 = format!("{origin_str4}");
 
     //DB connection
